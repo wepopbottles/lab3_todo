@@ -105,64 +105,10 @@ class _TodoScreenState extends State<TodoScreen> {
       appBar: AppBar(title: const Text('Мои задачи'), centerTitle: true),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: TextField(
-              decoration: const InputDecoration(
-                hintText: 'Поиск задач...',
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
-              ),
-              onChanged: (value) {
-                setState(() {
-                  searchQuery = value;
-                });
-              },
-            ),
-          ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final option in _TodoFilter.values) filterButton(option),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              children: [
-                const Text('Сортировка:'),
-                const SizedBox(width: 12),
-                DropdownButton<_TodoSort>(
-                  value: sortBy,
-                  items: [
-                    for (final option in _TodoSort.values)
-                      DropdownMenuItem(
-                        value: option,
-                        child: Text(option.label),
-                      ),
-                  ],
-                  onChanged: (value) {
-                    if (value == null) return;
-                    setState(() {
-                      sortBy = value;
-                    });
-                  },
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: todos.isEmpty
-                ? const Center(child: Text('Задач пока нет'))
-                : ListView.builder(
-                    itemCount: todos.length,
-                    itemBuilder: (context, index) {
-                      return todoCard(todos[index]);
-                    },
-                  ),
-          ),
+          _buildSearch(),
+          _buildFilters(),
+          _buildSort(),
+          Expanded(child: _buildTaskList(todos)),
         ],
       ),
       floatingActionButton: FloatingActionButton(
@@ -170,6 +116,71 @@ class _TodoScreenState extends State<TodoScreen> {
         child: const Icon(Icons.add),
       ),
     );
+  }
+
+  Widget _buildSearch() {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: TextField(
+        decoration: const InputDecoration(
+          hintText: 'Поиск задач...',
+          prefixIcon: Icon(Icons.search),
+          border: OutlineInputBorder(),
+        ),
+        onChanged: (value) {
+          setState(() {
+            searchQuery = value;
+          });
+        },
+      ),
+    );
+  }
+
+  Widget _buildFilters() {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final option in _TodoFilter.values) filterButton(option),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSort() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
+        children: [
+          const Text('Сортировка:'),
+          const SizedBox(width: 12),
+          DropdownButton<_TodoSort>(
+            value: sortBy,
+            items: [
+              for (final option in _TodoSort.values)
+                DropdownMenuItem(value: option, child: Text(option.label)),
+            ],
+            onChanged: (value) {
+              if (value == null) return;
+              setState(() {
+                sortBy = value;
+              });
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTaskList(List<Todo> todos) {
+    return todos.isEmpty
+        ? const Center(child: Text('Задач пока нет'))
+        : ListView.builder(
+            itemCount: todos.length,
+            itemBuilder: (context, index) {
+              return todoCard(todos[index]);
+            },
+          );
   }
 
   Widget todoCard(Todo todo) {
