@@ -4,6 +4,25 @@ import '../models/todo.dart';
 import '../repositories/todo_repository.dart';
 import 'todo_form_screen.dart';
 
+enum _TodoFilter {
+  all('Все'),
+  active('Активные'),
+  completed('Выполненные');
+
+  const _TodoFilter(this.label);
+
+  final String label;
+}
+
+enum _TodoSort {
+  date('По дате'),
+  title('По названию');
+
+  const _TodoSort(this.label);
+
+  final String label;
+}
+
 class TodoScreen extends StatefulWidget {
   const TodoScreen({super.key});
 
@@ -14,19 +33,18 @@ class TodoScreen extends StatefulWidget {
 class _TodoScreenState extends State<TodoScreen> {
   final repository = TodoRepository();
 
-  String filter = 'Все';
+  _TodoFilter filter = _TodoFilter.all;
   String searchQuery = '';
-  String sortBy = 'Дата';
+  _TodoSort sortBy = _TodoSort.date;
 
   // список задач с учётом фильтра, поиска и сортировки
   List<Todo> getVisibleTodos() {
-    var result = repository.todos.toList();
-
-    if (filter == 'Активные') {
-      result = result.where((t) => !t.isCompleted).toList();
-    } else if (filter == 'Выполненные') {
-      result = result.where((t) => t.isCompleted).toList();
-    }
+    final todos = repository.todos;
+    var result = switch (filter) {
+      _TodoFilter.all => todos.toList(),
+      _TodoFilter.active => todos.where((todo) => !todo.isCompleted).toList(),
+      _TodoFilter.completed => todos.where((todo) => todo.isCompleted).toList(),
+    };
 
     if (searchQuery.isNotEmpty) {
       final query = searchQuery.toLowerCase();
@@ -40,11 +58,10 @@ class _TodoScreenState extends State<TodoScreen> {
         return a.isFavorite ? -1 : 1;
       }
 
-      if (sortBy == 'Название') {
-        return a.title.compareTo(b.title);
-      }
-
-      return b.createdAt.compareTo(a.createdAt);
+      return switch (sortBy) {
+        _TodoSort.title => a.title.compareTo(b.title),
+        _TodoSort.date => b.createdAt.compareTo(a.createdAt),
+      };
     });
 
     return result;
@@ -107,9 +124,7 @@ class _TodoScreenState extends State<TodoScreen> {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                filterButton('Все'),
-                filterButton('Активные'),
-                filterButton('Выполненные'),
+                for (final option in _TodoFilter.values) filterButton(option),
               ],
             ),
           ),
@@ -119,14 +134,14 @@ class _TodoScreenState extends State<TodoScreen> {
               children: [
                 const Text('Сортировка:'),
                 const SizedBox(width: 12),
-                DropdownButton<String>(
+                DropdownButton<_TodoSort>(
                   value: sortBy,
-                  items: const [
-                    DropdownMenuItem(value: 'Дата', child: Text('По дате')),
-                    DropdownMenuItem(
-                      value: 'Название',
-                      child: Text('По названию'),
-                    ),
+                  items: [
+                    for (final option in _TodoSort.values)
+                      DropdownMenuItem(
+                        value: option,
+                        child: Text(option.label),
+                      ),
                   ],
                   onChanged: (value) {
                     if (value == null) return;
@@ -200,15 +215,15 @@ class _TodoScreenState extends State<TodoScreen> {
     );
   }
 
-  Widget filterButton(String name) {
+  Widget filterButton(_TodoFilter option) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: ChoiceChip(
-        label: Text(name),
-        selected: filter == name,
+        label: Text(option.label),
+        selected: filter == option,
         onSelected: (selected) {
           setState(() {
-            filter = name;
+            filter = option;
           });
         },
       ),
