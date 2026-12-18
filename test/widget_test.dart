@@ -39,6 +39,27 @@ Future<void> choose(WidgetTester tester, String label) async {
 }
 
 void main() {
+  testWidgets('adds, edits and deletes a task from the list', (tester) async {
+    await tester.pumpWidget(const TodoApp());
+    expect(find.text('Задач пока нет'), findsOneWidget);
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, 'Черновик');
+    await choose(tester, 'Сохранить');
+    expect(taskTitles(tester), ['Черновик']);
+
+    await choose(tester, 'Черновик');
+    await tester.enterText(find.byType(TextFormField).first, 'Готовая задача');
+    await choose(tester, 'Сохранить');
+    expect(taskTitles(tester), ['Готовая задача']);
+
+    await tester.tap(find.byIcon(Icons.delete));
+    await tester.pumpAndSettle();
+    expect(taskTitles(tester), isEmpty);
+    expect(find.text('Задач пока нет'), findsOneWidget);
+  });
+
   testWidgets('all completion filters display the expected tasks', (
     tester,
   ) async {

@@ -1,20 +1,24 @@
+import 'dart:collection';
+
 import '../models/todo.dart';
 
 class TodoRepository {
-  final List<Todo> todos = [];
+  final List<Todo> _todos = [];
+
+  List<Todo> get todos => UnmodifiableListView(_todos);
 
   void add(Todo todo) {
-    todos.add(todo);
+    _todos.add(todo);
   }
 
   void update(Todo newTodo) {
-    final index = todos.indexWhere((t) => t.id == newTodo.id);
+    final index = _todos.indexWhere((t) => t.id == newTodo.id);
     if (index != -1) {
-      todos[index] = newTodo;
+      _todos[index] = newTodo;
     }
   }
 
   void delete(int id) {
-    todos.removeWhere((t) => t.id == id);
+    _todos.removeWhere((t) => t.id == id);
   }
 }
