@@ -64,6 +64,51 @@ classDiagram
 
 [Исходники диаграммы](https://github.com/wepopbottles/lab3_todo/tree/2d9edfccd415ee5b2c90fcb3220465a9e9b22c5c/lib)
 
+### Стало
+
+Диаграмма показывает все классы приложения и основные связи на коммите `a2aa7f2` из `final/refactored`.
+
+```mermaid
+classDiagram
+    direction LR
+    class EntryPoint["main()"]
+    class TodoApp
+    class TodoScreen
+    class TodoScreenState["_TodoScreenState"]
+    class TodoFormScreen
+    class TodoFormScreenState["_TodoFormScreenState"]
+    class TodoRepository
+    class Todo
+    class TodoSelection["todo_selection.dart"] {
+        <<module>>
+        selectTodos()
+    }
+    class TodoFilter {
+        <<enumeration>>
+    }
+    class TodoSort {
+        <<enumeration>>
+    }
+
+    EntryPoint ..> TodoApp
+    TodoApp ..> TodoScreen
+    TodoScreen ..> TodoScreenState
+    TodoScreenState *-- TodoRepository
+    TodoRepository --> Todo
+    TodoScreenState ..> TodoFormScreen
+    TodoFormScreen ..> TodoFormScreenState
+    TodoFormScreen ..> Todo
+    TodoFormScreenState ..> Todo
+    TodoScreenState ..> TodoSelection
+    TodoSelection ..> TodoFilter
+    TodoSelection ..> TodoSort
+    TodoSelection ..> Todo
+```
+
+Экран передаёт задачи и выбранные параметры в `selectTodos()`. Функция применяет фильтр, поиск и сортировку, а экран отображает полученный список. `TodoRepository` предоставляет список только для чтения и меняет его через методы добавления, редактирования и удаления.
+
+[Исходники итоговой системы](https://github.com/wepopbottles/lab3_todo/tree/a2aa7f2006b82c2f7629731e6c5aa552e5e64e81/lib)
+
 ## Инструкция по запуску
 
 ### Требования
