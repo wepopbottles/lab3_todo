@@ -17,47 +17,24 @@ Flutter-приложение для создания, редактировани
 ```mermaid
 classDiagram
     direction LR
-    class EntryPoint {
-        <<function>>
-        main()
-    }
+    class EntryPoint["main()"]
     class TodoApp
     class TodoScreen
-    class TodoScreenState["_TodoScreenState"] {
-        String filter
-        String sortBy
-        getVisibleTodos()
-    }
+    class TodoScreenState["_TodoScreenState"]
     class TodoFormScreen
-    class TodoFormScreenState["_TodoFormScreenState"] {
-        selectDate()
-        saveTodo()
-    }
-    class TodoRepository {
-        List~Todo~ todos
-        add(todo)
-        update(todo)
-        delete(id)
-    }
-    class Todo {
-        int id
-        String title
-        String description
-        DateTime createdAt
-        DateTime? dueDate
-        bool isCompleted
-        bool isFavorite
-    }
+    class TodoFormScreenState["_TodoFormScreenState"]
+    class TodoRepository
+    class Todo
 
-    EntryPoint ..> TodoApp : запускает
-    TodoApp ..> TodoScreen : открывает
-    TodoScreen ..> TodoScreenState : создаёт
-    TodoScreenState *-- TodoRepository : хранит репозиторий
-    TodoRepository --> Todo : хранит задачи
-    TodoScreenState ..> TodoFormScreen : открывает форму
-    TodoFormScreen ..> TodoFormScreenState : создаёт
-    TodoFormScreen ..> Todo : принимает задачу для редактирования
-    TodoFormScreenState ..> Todo : возвращает сохранённую задачу
+    EntryPoint ..> TodoApp
+    TodoApp ..> TodoScreen
+    TodoScreen ..> TodoScreenState
+    TodoScreenState *-- TodoRepository
+    TodoRepository --> Todo
+    TodoScreenState ..> TodoFormScreen
+    TodoFormScreen ..> TodoFormScreenState
+    TodoFormScreen ..> Todo
+    TodoFormScreenState ..> Todo
 ```
 
 `_TodoScreenState` читает задачи из репозитория, применяет поиск, фильтрацию и сортировку. Форма возвращает созданную или отредактированную задачу, а экран передаёт её репозиторию.
