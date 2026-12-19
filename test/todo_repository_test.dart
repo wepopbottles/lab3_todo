@@ -20,4 +20,31 @@ void main() {
     repository.delete(edited.id);
     expect(tasks, isEmpty);
   });
+
+  test('status updates preserve the other status and task details', () {
+    final repository = TodoRepository();
+    final task = Todo(
+      id: 1,
+      title: 'Задача',
+      description: 'Описание',
+      createdAt: DateTime(2026, 1, 1),
+      dueDate: DateTime(2026, 1, 2),
+    );
+    repository.add(task);
+
+    repository.updateStatus(task.id, isFavorite: true);
+    repository.updateStatus(task.id, isCompleted: true);
+    repository.updateStatus(task.id, isFavorite: false);
+
+    final updated = repository.todos.single;
+    expect(updated.id, task.id);
+    expect(updated.title, task.title);
+    expect(updated.description, task.description);
+    expect(updated.createdAt, task.createdAt);
+    expect(updated.dueDate, task.dueDate);
+    expect(updated.isCompleted, isTrue);
+    expect(updated.isFavorite, isFalse);
+    expect(task.isCompleted, isFalse);
+    expect(task.isFavorite, isFalse);
+  });
 }
