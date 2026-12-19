@@ -43,7 +43,7 @@ classDiagram
 
 ### Стало
 
-Диаграмма показывает все классы приложения и основные связи на коммите `a2aa7f2` из `final/refactored`.
+Диаграмма показывает все классы приложения и основные связи на коммите `31595f7` из `final/refactored`.
 
 ```mermaid
 classDiagram
@@ -54,8 +54,13 @@ classDiagram
     class TodoScreenState["_TodoScreenState"]
     class TodoFormScreen
     class TodoFormScreenState["_TodoFormScreenState"]
-    class TodoRepository
-    class Todo
+    class TodoRepository {
+        +updateStatus()
+    }
+    class Todo {
+        +final bool isCompleted
+        +final bool isFavorite
+    }
     class TodoSelection["todo_selection.dart"] {
         <<module>>
         selectTodos()
@@ -82,9 +87,9 @@ classDiagram
     TodoSelection ..> Todo
 ```
 
-Экран передаёт задачи и выбранные параметры в `selectTodos()`. Функция применяет фильтр, поиск и сортировку, а экран отображает полученный список. `TodoRepository` предоставляет список только для чтения и меняет его через методы добавления, редактирования и удаления.
+Экран передаёт задачи и выбранные параметры в `selectTodos()`. Функция применяет фильтр, поиск и сортировку, а экран отображает полученный список. `TodoRepository` предоставляет список только для чтения и меняет его через методы добавления, редактирования и удаления. Экран меняет статусы через `TodoRepository.updateStatus()`. Поля `Todo.isCompleted` и `Todo.isFavorite` доступны для чтения.
 
-[Исходники итоговой системы](https://github.com/wepopbottles/lab3_todo/tree/a2aa7f2006b82c2f7629731e6c5aa552e5e64e81/lib)
+[Исходники итоговой системы](https://github.com/wepopbottles/lab3_todo/tree/31595f7501b7ce945ac808b034a253ce40a29eb3/lib)
 
 ## Инструкция по запуску
 
