@@ -44,8 +44,7 @@ class _TodoScreenState extends State<TodoScreen> {
 
   void toggleFavorite(Todo todo) {
     setState(() {
-      todo.isFavorite = !todo.isFavorite;
-      repository.update(todo);
+      repository.updateStatus(todo.id, isFavorite: !todo.isFavorite);
     });
   }
 
@@ -148,7 +147,7 @@ class _TodoScreenState extends State<TodoScreen> {
           value: todo.isCompleted,
           onChanged: (value) {
             setState(() {
-              todo.isCompleted = !todo.isCompleted;
+              repository.updateStatus(todo.id, isCompleted: value);
             });
           },
         ),

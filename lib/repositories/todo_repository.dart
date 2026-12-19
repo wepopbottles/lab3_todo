@@ -18,6 +18,22 @@ class TodoRepository {
     }
   }
 
+  void updateStatus(int id, {bool? isCompleted, bool? isFavorite}) {
+    final index = _todos.indexWhere((todo) => todo.id == id);
+    if (index == -1) return;
+
+    final todo = _todos[index];
+    _todos[index] = Todo(
+      id: todo.id,
+      title: todo.title,
+      description: todo.description,
+      createdAt: todo.createdAt,
+      dueDate: todo.dueDate,
+      isCompleted: isCompleted ?? todo.isCompleted,
+      isFavorite: isFavorite ?? todo.isFavorite,
+    );
+  }
+
   void delete(int id) {
     _todos.removeWhere((t) => t.id == id);
   }

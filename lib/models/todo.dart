@@ -4,8 +4,8 @@ class Todo {
   String description;
   final DateTime createdAt;
   DateTime? dueDate;
-  bool isCompleted;
-  bool isFavorite;
+  final bool isCompleted;
+  final bool isFavorite;
 
   Todo({
     required this.id,
