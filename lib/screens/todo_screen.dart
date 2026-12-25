@@ -1,19 +1,23 @@
 import 'package:flutter/material.dart';
 
 import '../models/todo.dart';
+import '../models/todo_commands.dart';
 import '../models/todo_selection.dart';
 import '../repositories/todo_repository.dart';
 import 'todo_form_screen.dart';
 
 class TodoScreen extends StatefulWidget {
-  const TodoScreen({super.key});
+  const TodoScreen({super.key, this.repository});
+
+  final TodoRepository? repository;
 
   @override
   State<TodoScreen> createState() => _TodoScreenState();
 }
 
 class _TodoScreenState extends State<TodoScreen> {
-  final repository = TodoRepository();
+  late final repository = widget.repository ?? TodoRepository();
+  late final commands = TodoCommands(repository);
 
   TodoFilter filter = TodoFilter.all;
   String searchQuery = '';
@@ -25,27 +29,10 @@ class _TodoScreenState extends State<TodoScreen> {
       MaterialPageRoute(builder: (context) => TodoFormScreen(todo: todo)),
     );
 
-    if (result == null) return;
-
-    setState(() {
-      if (todo == null) {
-        repository.add(result);
-      } else {
-        repository.update(result);
-      }
-    });
-  }
-
-  void deleteTodo(int id) {
-    setState(() {
-      repository.delete(id);
-    });
-  }
-
-  void toggleFavorite(Todo todo) {
-    setState(() {
-      repository.updateStatus(todo.id, isFavorite: !todo.isFavorite);
-    });
+    if (!mounted) return;
+    if (commands.saveFormResult(result, editing: todo != null)) {
+      setState(() {});
+    }
   }
 
   @override
@@ -147,7 +134,7 @@ class _TodoScreenState extends State<TodoScreen> {
           value: todo.isCompleted,
           onChanged: (value) {
             setState(() {
-              repository.updateStatus(todo.id, isCompleted: value);
+              commands.setCompleted(todo.id, value);
             });
           },
         ),
@@ -170,11 +157,11 @@ class _TodoScreenState extends State<TodoScreen> {
                 todo.isFavorite ? Icons.star : Icons.star_border,
                 color: todo.isFavorite ? Colors.amber : Colors.grey,
               ),
-              onPressed: () => toggleFavorite(todo),
+              onPressed: () => setState(() => commands.toggleFavorite(todo)),
             ),
             IconButton(
               icon: const Icon(Icons.delete),
-              onPressed: () => deleteTodo(todo.id),
+              onPressed: () => setState(() => commands.delete(todo.id)),
             ),
           ],
         ),
