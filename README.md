@@ -43,7 +43,7 @@ classDiagram
 
 ### Стало
 
-Диаграмма показывает все классы приложения и основные связи на коммите `31595f7` из `final/refactored`.
+Диаграмма показывает все классы приложения и основные связи на коммите `4d3c52e` из `final/refactored`.
 
 ```mermaid
 classDiagram
@@ -54,6 +54,12 @@ classDiagram
     class TodoScreenState["_TodoScreenState"]
     class TodoFormScreen
     class TodoFormScreenState["_TodoFormScreenState"]
+    class TodoCommands {
+        +saveFormResult()
+        +delete()
+        +toggleFavorite()
+        +setCompleted()
+    }
     class TodoRepository {
         +updateStatus()
     }
@@ -75,7 +81,9 @@ classDiagram
     EntryPoint ..> TodoApp
     TodoApp ..> TodoScreen
     TodoScreen ..> TodoScreenState
-    TodoScreenState *-- TodoRepository
+    TodoScreenState --> TodoRepository : читает задачи
+    TodoScreenState *-- TodoCommands : передаёт команды
+    TodoCommands --> TodoRepository : записывает изменения
     TodoRepository --> Todo
     TodoScreenState ..> TodoFormScreen
     TodoFormScreen ..> TodoFormScreenState
@@ -87,9 +95,9 @@ classDiagram
     TodoSelection ..> Todo
 ```
 
-Экран передаёт задачи и выбранные параметры в `selectTodos()`. Функция применяет фильтр, поиск и сортировку, а экран отображает полученный список. `TodoRepository` предоставляет список только для чтения и меняет его через методы добавления, редактирования и удаления. Экран меняет статусы через `TodoRepository.updateStatus()`. Поля `Todo.isCompleted` и `Todo.isFavorite` доступны для чтения.
+Экран передаёт задачи и выбранные параметры в `selectTodos()`. Функция применяет фильтр, поиск и сортировку, а экран отображает полученный список. `TodoRepository` предоставляет список только для чтения и меняет его через методы добавления, редактирования и удаления. `TodoScreen` делегирует сохранение результата формы, удаление, переключение избранного и изменение статуса выполнения классу `TodoCommands`. Тот вызывает соответствующий метод `TodoRepository`. Поля `Todo.isCompleted` и `Todo.isFavorite` доступны для чтения.
 
-[Исходники итоговой системы](https://github.com/wepopbottles/lab3_todo/tree/31595f7501b7ce945ac808b034a253ce40a29eb3/lib)
+[Исходники итоговой системы](https://github.com/wepopbottles/lab3_todo/tree/4d3c52e600633625364d59bfa4485faee200fedf/lib)
 
 ## Инструкция по запуску
 
